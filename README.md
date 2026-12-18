@@ -1,5 +1,7 @@
 # omp-history-lookup
 
+**简体中文** · [English](README.en.md)
+
 在 [Oh My Pi（OMP）](https://github.com/can1357/oh-my-pi) 里查找**当前项目以前讨论过的事**。不用记住会话标题，也不用把整段历史重新贴给模型。可以按日期、报错、版本号或技术名词定位原文，也可以对比不同会话中的处理结果。
 
 ```text
