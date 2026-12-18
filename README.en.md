@@ -10,7 +10,7 @@ Search past [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi) conversations 
 
 For example, the history might show that the team first suspected a timeout but later confirmed the disk was full. That's a historical finding, not a check of the system today.
 
-> **Language support:** This guide is in English. The extension's prompts, usage messages, and quick answers are in Chinese. Automatic question detection and follow-up matching primarily target Chinese. For English questions, use `/hist` and include terms that appear in the original conversation.
+> **Language support:** Ask in English or Chinese. Quick answers and clarifying questions follow the language of your question. Original excerpts remain untranslated. When searching across languages, include a shared identifier such as an error code, version, or component name.
 
 ## Quick start
 
@@ -89,19 +89,19 @@ Transcript dates use local time. A Chinese month and day without a year, such as
 
 ### Follow up in the same session
 
-Start with a specific incident. The second line below means “How was that handled afterward?”
+Start with a specific incident, then ask a short follow-up:
 
 ```text
-上次发布镜像推送超时，卡在哪一步？
-那后来怎么处理的？
+Why did the image push time out during the last deployment?
+How did we fix it?
 ```
 
-The extension recognizes common Chinese follow-ups using rules and consults recent context on the current conversation branch. When it recognizes a follow-up but has no usable context, it asks which event you mean. Restate the subject after switching branches, sessions, or topics. For English follow-ups, repeat the identifying details in `/hist`.
+The extension recognizes common English and Chinese follow-ups using rules and consults recent context on the current conversation branch. Without usable context it asks which event you mean. Restate the subject after switching branches, sessions, or topics. Use `/hist` if automatic detection misses a question.
 
 ### Compare events across sessions
 
 ```text
-/hist 之前导入超时和后来导出失败，分别卡在哪个阶段？两次都重试了吗？
+/hist Compare the import timeout and the export failure. Where did each stop? Did we retry both?
 ```
 
 This asks where an import timeout and a later export failure occurred, and whether both operations were retried. For recognized compound questions, the extension searches up to three topics in parallel, removes duplicate excerpts, and asks the model to check each part separately. If one event is missing, ask about it on its own with a date or error code.
@@ -154,4 +154,4 @@ cd "$HOME/.omp/agent/extensions/history-lookup"
 bash test/smoke.sh
 ```
 
-The script creates temporary sessions and checks project isolation, current-session exclusion, date filters, redaction, Chinese search, and input routing. Success prints `history-check: passed`. It does not test a live Hindsight server or remote model.
+The script creates temporary sessions and checks project isolation, current-session exclusion, date filters, redaction, bilingual search, and input routing. Success prints `history-check: passed`. It does not test a live Hindsight server or remote model.

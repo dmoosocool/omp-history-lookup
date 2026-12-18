@@ -31,7 +31,9 @@ export default function check(pi) {
 		assert.doesNotMatch(res.content[0].text,/other-project|self|private-thought|must-not-leak/);
 		assert.doesNotMatch((await run('2024-03-01')).content[0].text,/expected/);
 		assert.match((await run('')).content[0].text,/expected/);
-		await assert.rejects(run('2024-02-30'), /无效日期/);
+		await assert.rejects(run('2024-02-30'), /Invalid date/);
+		await assert.rejects(tool.execute('check',{...args,query:'上次批次失败',date:'2024-02-30'},undefined,undefined,ctx), /无效日期/);
+		assert.match(res.content[0].text,/Transcript excerpts/);
 		assert.throws(()=>tool.parameters.parse({...args,terms:[' ']}));
 		const context = pi.extension.handlers.get('context')[0];
 		const ask = content => context({messages:[{role:'user',content,timestamp:Date.now()}]},ctx);
@@ -45,6 +47,11 @@ export default function check(pi) {
 			const result = await ask(`前阵子${term}咋弄的来着`);
 			assert.ok(result.messages[0].content.includes(term));
 		}
+		assert.match((await ask('Why did batch[3] fail?')).messages[0].content,/Project history.*\n.*expected/);
+		assert.match((await ask('What caused batch[3] to fail on 2024-02-29?')).messages[0].content,/更正：实际是超时/);
+		for (const q of ['What is batch[3]?', 'Is batch[3] working now after yesterday?', 'Why did batch[3] fail? Please fix it.', 'Can you rerun batch[3] from last week?']) {
+			assert.equal(await ask(q), undefined);
+		}
 		const input = pi.extension.handlers.get('input')[0];
 		const question = '2024-02-29 那次 batch[3] 到底是什么问题？';
 		const route = (text, images = []) => input({source:'interactive', text, images}, ctx);
@@ -54,6 +61,7 @@ export default function check(pi) {
 		}
 		assert.equal(await route(question, [{}]), undefined);
 		assert.equal((await route('那后来怎么处理的？'))?.handled,true);
+		assert.equal((await route('How did we fix it?'))?.handled,true);
 		assert.equal(await route('2024-03-01 那次 batch[3] 到底是什么问题？'), undefined);
 		assert.equal((await route('之前导出报表失败的原因是什么？'))?.handled,true);
 		console.error('history-check: passed');
